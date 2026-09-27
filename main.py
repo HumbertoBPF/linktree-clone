@@ -1,19 +1,27 @@
+import os
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated
 
+from dotenv import load_dotenv
 from fastapi import FastAPI, Request, status, Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from pydantic import ValidationError
 from sqlalchemy.exc import NoResultFound
 from sqlmodel import SQLModel
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
 from exceptions.exceptions import UniquenessError
 from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
 from model.serialization.model import Link, SignupUser, User, PublicUser, UserBase, LinkBase
 from validation.validation import validate_password
+
+# Injects the .env file values into os.environ
+load_dotenv()
+
+FRONT_END_ORIGIN = os.getenv("FRONT_END_ORIGIN")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -34,6 +42,17 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+origins = [
+    FRONT_END_ORIGIN,
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db_session: DbSessionDep):
     session = session_storage.lookup_by_id(db_session, uuid.UUID(token))
