@@ -1,34 +1,40 @@
+import os
+
 import requests
+from dotenv import load_dotenv
 
+# Injects the .env file values into os.environ
+load_dotenv()
 
-BASE_URL = "http://127.0.0.1:8000"
-LINK_ID = "0c22b3d2-c321-465a-8656-a95d7fd6a096"
+BASE_URL = os.getenv("BASE_URL")
 
-USER_1_ID = "0c22b3d2-c321-465a-8656-a95d7fd6a096"
-FIRST_NAME_USER_1 = "John"
-LAST_NAME_USER_1 = "Doe"
-EMAIL_USER_1 = "john.doe@test.com"
-PASSWORD_USER_1 = "Str0ngP@ss"
+LINK_ID = os.getenv("LINK_ID")
+
+USER_1_ID = os.getenv("USER_1_ID")
+FIRST_NAME_USER_1 = os.getenv("FIRST_NAME_USER_1")
+LAST_NAME_USER_1 = os.getenv("LAST_NAME_USER_1")
+EMAIL_USER_1 = os.getenv("EMAIL_USER_1")
+PASSWORD_USER_1 = os.getenv("PASSWORD_USER_1")
 
 # User 2 will be updated
-USER_2_ID = "0c22b3d2-c321-465a-8656-a95d7fd6a095"
-FIRST_NAME_USER_2 = "John"
-LAST_NAME_USER_2 = "Doe"
-EMAIL_USER_2 = "john.doe+2@test.com"
-PASSWORD_USER_2 = "Str0ngP@ss"
+USER_2_ID = os.getenv("USER_2_ID")
+FIRST_NAME_USER_2 = os.getenv("FIRST_NAME_USER_2")
+LAST_NAME_USER_2 = os.getenv("LAST_NAME_USER_2")
+EMAIL_USER_2 = os.getenv("EMAIL_USER_2")
+PASSWORD_USER_2 = os.getenv("PASSWORD_USER_2")
 
 # User 3 will be deleted
-USER_3_ID = "0c22b3d2-c321-465a-8656-a95d7fd6a094"
-FIRST_NAME_USER_3 = "John"
-LAST_NAME_USER_3 = "Doe"
-EMAIL_USER_3 = "john.doe+3@test.com"
-PASSWORD_USER_3 = "Str0ngP@ss"
+USER_3_ID = os.getenv("USER_3_ID")
+FIRST_NAME_USER_3 = os.getenv("FIRST_NAME_USER_3")
+LAST_NAME_USER_3 = os.getenv("LAST_NAME_USER_3")
+EMAIL_USER_3 = os.getenv("EMAIL_USER_3")
+PASSWORD_USER_3 = os.getenv("PASSWORD_USER_3")
 
 # User 4 will be deleted
-FIRST_NAME_USER_4 = "John"
-LAST_NAME_USER_4 = "Doe"
-EMAIL_USER_4 = "john.doe+4@test.com"
-PASSWORD_USER_4 = "Str0ngP@ss"
+FIRST_NAME_USER_4 = os.getenv("FIRST_NAME_USER_4")
+LAST_NAME_USER_4 = os.getenv("LAST_NAME_USER_4")
+EMAIL_USER_4 = os.getenv("EMAIL_USER_4")
+PASSWORD_USER_4 = os.getenv("PASSWORD_USER_4")
 
 
 def get_user_1_sid():
