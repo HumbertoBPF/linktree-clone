@@ -7,19 +7,16 @@ from typing import Annotated
 from fastapi import FastAPI, Request, status, Depends, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from opentelemetry import metrics
-from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from pydantic import ValidationError
 from sqlalchemy.exc import NoResultFound
 from sqlmodel import SQLModel
 from starlette.responses import JSONResponse
 
-from config import FRONT_END_ORIGIN, OLTP_METRIC_ENDPOINT, METRIC_EXPORT_INTERVAL
+from config import FRONT_END_ORIGIN
 from exceptions.exceptions import UniquenessError
 from model.serialization.model import Link, SignupUser, User, PublicUser, UserBase, LinkBase
 from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
+from observability.metrics import meter
 from utils.metrics import get_normalized_path
 from validation.validation import validate_password
 
@@ -28,16 +25,6 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 link_storage = InMemLinkStorage()
 user_storage = InMemUserStorage()
 session_storage = InMemSessionStorage()
-
-# Point at the local CloudWatch agent, which forwards to CloudWatch
-exporter = OTLPMetricExporter(endpoint=OLTP_METRIC_ENDPOINT)
-reader = PeriodicExportingMetricReader(exporter, export_interval_millis=METRIC_EXPORT_INTERVAL
-                                       )
-metric_provider = MeterProvider(metric_readers=[reader])
-metrics.set_meter_provider(metric_provider)
-
-# Create and record a metric
-meter = metrics.get_meter("linktree-application")
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
