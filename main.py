@@ -16,7 +16,13 @@ from starlette.responses import JSONResponse
 from exceptions.exceptions import UniquenessError
 from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
 from model.serialization.model import Link, SignupUser, User, PublicUser, UserBase, LinkBase
+from utils.metrics import get_normalized_path
 from validation.validation import validate_password
+
+from opentelemetry import metrics
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 
 # Injects the .env file values into os.environ
 load_dotenv()
@@ -29,6 +35,14 @@ link_storage = InMemLinkStorage()
 user_storage = InMemUserStorage()
 session_storage = InMemSessionStorage()
 
+# Point at the local CloudWatch agent, which forwards to CloudWatch
+exporter = OTLPMetricExporter(endpoint="http://localhost:4318/v1/metrics")
+reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
+metric_provider = MeterProvider(metric_readers=[reader])
+metrics.set_meter_provider(metric_provider)
+
+# Create and record a metric
+meter = metrics.get_meter("linktree-application")
 
 def create_db_and_tables():
     SQLModel.metadata.create_all(engine)
@@ -53,6 +67,17 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.middleware("http")
+async def capture_cloudwatch_agent_metrics(request: Request, call_next):
+    response = await call_next(request)
+    counter = meter.create_counter("http_requests_total", description="Total HTTP requests")
+    counter.add(1, {
+        "method": request.method,
+        "path": get_normalized_path(request.url.path),
+        "status": str(response.status_code),
+    })
+    return response
 
 def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db_session: DbSessionDep):
     session = session_storage.lookup_by_id(db_session, uuid.UUID(token))
