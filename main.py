@@ -1,4 +1,5 @@
 import os
+import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -70,12 +71,24 @@ app.add_middleware(
 
 @app.middleware("http")
 async def capture_cloudwatch_agent_metrics(request: Request, call_next):
+    start_time = time.perf_counter() * 1000
     response = await call_next(request)
+    end_time = time.perf_counter() * 1000
+    latency = end_time - start_time
+
+    # Counter for the requests per method, path, and response status code
     counter = meter.create_counter("http_requests_total", description="Total HTTP requests")
     counter.add(1, {
         "method": request.method,
         "path": get_normalized_path(request.url.path),
         "status": str(response.status_code),
+    })
+
+    # Create a histogram to track latency
+    histogram = meter.create_histogram("requests_latency", description="Latency of HTTP requests")
+    histogram.record(latency, {
+        "method": request.method,
+        "path": get_normalized_path(request.url.path),
     })
     return response
 
