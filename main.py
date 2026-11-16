@@ -1,34 +1,27 @@
-import os
 import time
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime
 from typing import Annotated
 
-from dotenv import load_dotenv
 from fastapi import FastAPI, Request, status, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from opentelemetry import metrics
+from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
+from opentelemetry.sdk.metrics import MeterProvider
+from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
 from pydantic import ValidationError
 from sqlalchemy.exc import NoResultFound
 from sqlmodel import SQLModel
-from fastapi.middleware.cors import CORSMiddleware
 from starlette.responses import JSONResponse
 
+from config import FRONT_END_ORIGIN, OLTP_METRIC_ENDPOINT, METRIC_EXPORT_INTERVAL
 from exceptions.exceptions import UniquenessError
-from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
 from model.serialization.model import Link, SignupUser, User, PublicUser, UserBase, LinkBase
+from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
 from utils.metrics import get_normalized_path
 from validation.validation import validate_password
-
-from opentelemetry import metrics
-from opentelemetry.sdk.metrics import MeterProvider
-from opentelemetry.sdk.metrics.export import PeriodicExportingMetricReader
-from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
-
-# Injects the .env file values into os.environ
-load_dotenv()
-
-FRONT_END_ORIGIN = os.getenv("FRONT_END_ORIGIN")
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
@@ -37,8 +30,9 @@ user_storage = InMemUserStorage()
 session_storage = InMemSessionStorage()
 
 # Point at the local CloudWatch agent, which forwards to CloudWatch
-exporter = OTLPMetricExporter(endpoint="http://localhost:4318/v1/metrics")
-reader = PeriodicExportingMetricReader(exporter, export_interval_millis=60000)
+exporter = OTLPMetricExporter(endpoint=OLTP_METRIC_ENDPOINT)
+reader = PeriodicExportingMetricReader(exporter, export_interval_millis=METRIC_EXPORT_INTERVAL
+                                       )
 metric_provider = MeterProvider(metric_readers=[reader])
 metrics.set_meter_provider(metric_provider)
 

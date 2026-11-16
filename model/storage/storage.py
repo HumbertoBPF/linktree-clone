@@ -1,29 +1,16 @@
-import os
 from datetime import datetime, timedelta
 from typing import Annotated
 from uuid import uuid4, UUID
 
-from dotenv import load_dotenv
 from fastapi import Depends
 from pwdlib import PasswordHash
 from sqlalchemy import create_engine
 from sqlalchemy.exc import NoResultFound
 from sqlmodel import Session, select
 
+from config import RDS_USERNAME, RDS_PASSWORD, RDS_HOSTNAME, RDS_PORT, RDS_DB_NAME, SESSION_EXPIRATION_MINUTES
 from exceptions.exceptions import UniquenessError
 from model.serialization.model import Link, User, SignupUser, UserBase, LinkBase, AuthSession
-
-SESSION_EXPIRATION_MINUTES = 60
-
-# Injects the .env file values into os.environ
-load_dotenv()
-
-# Access them normally
-RDS_USERNAME = os.getenv("RDS_USERNAME")
-RDS_PASSWORD = os.getenv("RDS_PASSWORD")
-RDS_HOSTNAME = os.getenv("RDS_HOSTNAME")
-RDS_PORT = os.getenv("RDS_PORT")
-RDS_DB_NAME = os.getenv("RDS_DB_NAME")
 
 mysql_url = f"mysql+pymysql://{RDS_USERNAME}:{RDS_PASSWORD}@{RDS_HOSTNAME}:{RDS_PORT}/{RDS_DB_NAME}"
 
