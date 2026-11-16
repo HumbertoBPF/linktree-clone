@@ -1,5 +1,7 @@
 import re
 
+from observability.logs import logger
+
 # Matches /link/<uuid> (optional trailing slash)
 LINK_ROUTE_PATTERN = re.compile(
     r"^/link/(?P<link_id>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/?$"
@@ -35,4 +37,5 @@ def get_normalized_path(path: str) -> str | None:
     if normalized_path in ROUTES:
         return normalized_path
 
+    logger.warn(f"Invalid path: {path}")
     return UNKNOWN_PATH

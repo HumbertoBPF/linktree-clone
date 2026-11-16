@@ -12,7 +12,7 @@ from sqlalchemy.exc import NoResultFound
 from sqlmodel import SQLModel
 from starlette.responses import JSONResponse
 
-from config import FRONT_END_ORIGIN
+from config import FRONT_END_ORIGIN, APP_NAME
 from exceptions.exceptions import UniquenessError
 from model.serialization.model import Link, SignupUser, User, PublicUser, UserBase, LinkBase
 from model.storage.storage import InMemLinkStorage, InMemUserStorage, InMemSessionStorage, engine, DbSessionDep
@@ -57,11 +57,13 @@ async def capture_cloudwatch_agent_metrics(request: Request, call_next):
     end_time = time.perf_counter() * 1000
     latency = end_time - start_time
 
+    normalized_path = get_normalized_path(request.url.path)
+
     # Counter for the requests per method, path, and response status code
     counter = meter.create_counter("http_requests_total", description="Total HTTP requests")
     counter.add(1, {
         "method": request.method,
-        "path": get_normalized_path(request.url.path),
+        "path": normalized_path,
         "status": str(response.status_code),
     })
 
@@ -69,7 +71,7 @@ async def capture_cloudwatch_agent_metrics(request: Request, call_next):
     histogram = meter.create_histogram("requests_latency", description="Latency of HTTP requests")
     histogram.record(latency, {
         "method": request.method,
-        "path": get_normalized_path(request.url.path),
+        "path": normalized_path,
     })
     return response
 
@@ -132,7 +134,7 @@ def login(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db_session
 
 @app.get("/health")
 def health():
-    return {"name": "linktree-clone"}
+    return {"name": APP_NAME}
 
 
 @app.get("/links")

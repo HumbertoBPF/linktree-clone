@@ -5,6 +5,8 @@ from dotenv import load_dotenv
 # Injects the .env file values into os.environ
 load_dotenv()
 
+APP_NAME = "linktree-clone"
+
 SESSION_EXPIRATION_MINUTES = 60
 
 # RDS database connection credentials
@@ -22,3 +24,6 @@ OLTP_METRIC_ENDPOINT = "http://localhost:4318/v1/metrics"
 
 # Metric export interval in milliseconds
 METRIC_EXPORT_INTERVAL = 60000
+
+# Path the CloudWatch Agent watches
+ENVIRONMENT = os.getenv("ENVIRONMENT")

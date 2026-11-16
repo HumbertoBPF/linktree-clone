@@ -1,5 +1,4 @@
-from config import OLTP_METRIC_ENDPOINT, METRIC_EXPORT_INTERVAL
-
+from config import OLTP_METRIC_ENDPOINT, METRIC_EXPORT_INTERVAL, APP_NAME
 from opentelemetry import metrics
 from opentelemetry.exporter.otlp.proto.http.metric_exporter import OTLPMetricExporter
 from opentelemetry.sdk.metrics import MeterProvider
@@ -13,4 +12,4 @@ metric_provider = MeterProvider(metric_readers=[reader])
 metrics.set_meter_provider(metric_provider)
 
 # Create and record a metric
-meter = metrics.get_meter("linktree-application")
+meter = metrics.get_meter(APP_NAME)
