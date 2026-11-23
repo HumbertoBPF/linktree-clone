@@ -11,9 +11,5 @@ database.db
 # Environment variables
 .env
 
-<<<<<<< Updated upstream
 # Log file
-=======
-# Logs
->>>>>>> Stashed changes
 /log
