@@ -1,0 +1,237 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: "Template for the observability items of the linktree-clone application"
+Parameters:
+  NotificationEmail:
+    Description: "Email to be notified when alarms breach"
+    Type: String
+Resources:
+  Dashboard:
+    Type: AWS::CloudWatch::Dashboard
+    Properties:
+      DashboardName: link-application
+      DashboardBody: !Sub |
+        {
+            "variables": [],
+            "widgets": [
+                {
+                    "type": "chart",
+                    "x": 0,
+                    "y": 0,
+                    "width": 6,
+                    "height": 6,
+                    "properties": {
+                        "data": {
+                            "queries": [
+                                {
+                                    "id": "A",
+                                    "type": "cloudwatch-metrics",
+                                    "language": "PromQL",
+                                    "query": "sum(rate(http_requests_total[5m])) by (path, method)",
+                                    "step": 60
+                                }
+                            ]
+                        },
+                        "plotOptions": {
+                            "legend": {
+                                "position": "bottom",
+                                "show": true
+                            },
+                            "xAxis": {
+                                "type": "datetime"
+                            },
+                            "yAxis": [
+                                {
+                                    "type": "linear"
+                                }
+                            ],
+                            "style": {
+                                "label": {
+                                    "position": "inside",
+                                    "show": false
+                                },
+                                "lineOptions": {
+                                    "filled": false,
+                                    "pattern": "solid",
+                                    "spline": false,
+                                    "stacked": false,
+                                    "width": 2
+                                }
+                            }
+                        },
+                        "region": "us-east-1",
+                        "title": "Requests per API",
+                        "view": "line"
+                    }
+                },
+                {
+                    "type": "chart",
+                    "x": 6,
+                    "y": 0,
+                    "width": 6,
+                    "height": 6,
+                    "properties": {
+                        "data": {
+                            "queries": [
+                                {
+                                    "id": "A",
+                                    "type": "cloudwatch-metrics",
+                                    "language": "PromQL",
+                                    "query": "sum(rate(http_requests_total[5m])) by (status)",
+                                    "step": 60
+                                }
+                            ]
+                        },
+                        "plotOptions": {
+                            "legend": {
+                                "position": "bottom",
+                                "show": true
+                            },
+                            "xAxis": {
+                                "type": "datetime"
+                            },
+                            "yAxis": [
+                                {
+                                    "type": "linear"
+                                }
+                            ],
+                            "style": {
+                                "label": {
+                                    "position": "inside",
+                                    "show": false
+                                },
+                                "lineOptions": {
+                                    "filled": false,
+                                    "pattern": "solid",
+                                    "spline": false,
+                                    "stacked": false,
+                                    "width": 2
+                                }
+                            }
+                        },
+                        "region": "us-east-1",
+                        "title": "Requests per status code",
+                        "view": "line"
+                    }
+                },
+                {
+                    "type": "chart",
+                    "x": 12,
+                    "y": 0,
+                    "width": 6,
+                    "height": 6,
+                    "properties": {
+                        "data": {
+                            "queries": [
+                                {
+                                    "id": "A",
+                                    "type": "cloudwatch-metrics",
+                                    "language": "PromQL",
+                                    "query": "sum(rate(http_requests_total[5m])) by (method)",
+                                    "step": 60
+                                }
+                            ]
+                        },
+                        "plotOptions": {
+                            "legend": {
+                                "position": "bottom",
+                                "show": true
+                            },
+                            "xAxis": {
+                                "type": "datetime"
+                            },
+                            "yAxis": [
+                                {
+                                    "type": "linear"
+                                }
+                            ],
+                            "style": {
+                                "label": {
+                                    "position": "inside",
+                                    "show": false
+                                },
+                                "lineOptions": {
+                                    "filled": false,
+                                    "pattern": "solid",
+                                    "spline": false,
+                                    "stacked": false,
+                                    "width": 2
+                                }
+                            }
+                        },
+                        "region": "us-east-1",
+                        "title": "Requests per method",
+                        "view": "line"
+                    }
+                },
+                {
+                    "type": "chart",
+                    "x": 0,
+                    "y": 6,
+                    "width": 6,
+                    "height": 6,
+                    "properties": {
+                        "data": {
+                            "queries": [
+                                {
+                                    "id": "A",
+                                    "type": "cloudwatch-metrics",
+                                    "language": "PromQL",
+                                    "query": "histogram_quantile (0.99, avg(requests_latency) by(path, method))",
+                                    "step": 60
+                                }
+                            ]
+                        },
+                        "plotOptions": {
+                            "legend": {
+                                "position": "bottom",
+                                "show": true
+                            },
+                            "xAxis": {
+                                "type": "datetime"
+                            },
+                            "yAxis": [
+                                {
+                                    "type": "linear"
+                                }
+                            ],
+                            "style": {
+                                "label": {
+                                    "position": "inside",
+                                    "show": false
+                                },
+                                "lineOptions": {
+                                    "filled": false,
+                                    "pattern": "solid",
+                                    "spline": false,
+                                    "stacked": false,
+                                    "width": 2
+                                }
+                            }
+                        },
+                        "region": "us-east-1",
+                        "title": "Latency per API",
+                        "view": "line"
+                    }
+                }
+            ]
+        }
+  SignupLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmActions:
+        - !Ref LinkApplicationCloudWatchNotificationTopic
+      AlarmDescription: "Alert on the P99 latency of the link-application POST /signup endpoint."
+      AlarmName: "[link-application] P99 latency POST /signup"
+      EvaluationCriteria:
+        PromQLCriteria:
+          Query: 'histogram_quantile (0.99, avg(requests_latency{method="POST", path="/signup"}) by(path, method)) > 500'
+          PendingPeriod: 120
+          RecoveryPeriod: 300
+      EvaluationInterval: 60
+  LinkApplicationCloudWatchNotificationTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Endpoint: !Ref NotificationEmail
+          Protocol: "email"
+      TopicName: Link_Application_CloudWatch_Notification_Topic
