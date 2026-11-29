@@ -1,0 +1,10 @@
+on:
+  issues:
+    types:
+      - opened
+
+jobs:
+  integration_tests:
+    runs-on: ubuntu-latest
+    steps:
+      - run: pytest ./tests -n auto --cov
