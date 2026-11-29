@@ -37,5 +37,5 @@ def get_normalized_path(path: str) -> str | None:
     if normalized_path in ROUTES:
         return normalized_path
 
-    logger.warn(f"Invalid path: {path}")
+    logger.warning(f"Invalid path: {path}")
     return UNKNOWN_PATH
