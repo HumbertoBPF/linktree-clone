@@ -8,6 +8,9 @@ database.db
 !.elasticbeanstalk/*.cfg.yml
 !.elasticbeanstalk/*.global.yml
 
+# Coverage report
+.coverage
+
 # Environment variables
 .env
 
