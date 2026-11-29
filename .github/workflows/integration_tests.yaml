@@ -4,6 +4,15 @@ on:
 jobs:
   integration_tests:
     runs-on: ubuntu-latest
+    environment: integration-tests
+    env:
+      RDS_USERNAME: ${{ secrets.RDS_USERNAME }}
+      RDS_PASSWORD: ${{ secrets.RDS_PASSWORD }}
+      RDS_HOSTNAME: ${{ vars.RDS_HOSTNAME }}
+      RDS_PORT: ${{ vars.RDS_PORT }}
+      RDS_DB_NAME: ${{ vars.RDS_DB_NAME }}
+      FRONT_END_ORIGIN: ${{ vars.FRONT_END_ORIGIN }}
+      ENVIRONMENT: ${{ vars.ENVIRONMENT }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
