@@ -5,4 +5,7 @@ jobs:
   integration_tests:
     runs-on: ubuntu-latest
     steps:
-      - run: pytest ./tests -n auto --cov
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run integration tests
+        run: pytest ./tests -n auto --cov
